@@ -36,7 +36,7 @@ ${select('from','Translate from','Auto-detect')}${select('to','Translate to')}
 <section id="chat" hidden><h1>Chat preferences</h1><p>Open Relay from the toolbar in a WhatsApp chat and select “This chat” to customize it. Chats with identical titles share preferences.</p><div id="profiles"></div></section>
 ` : '';
 document.body.innerHTML = `
-${dashboard ? '<aside>'+brand+'<nav>'+Object.entries(pages).map(([key,title])=>'<a href="#'+key+'">'+icon(key)+title+'</a>').join('')+'</nav><div class="asideFoot">'+power+'<small>Relay 1.2.0</small></div></aside>' : '<header>'+brand+power+'</header>'}
+${dashboard ? '<aside>'+brand+'<nav>'+Object.entries(pages).map(([key,title])=>'<a href="#'+key+'">'+icon(key)+title+'</a>').join('')+'</nav><div class="asideFoot">'+power+'<small>Relay '+chrome.runtime.getManifest().version+'</small></div></aside>' : '<header>'+brand+power+'</header>'}
 <main>
 <section id="settings">
 ${dashboard ? '<div class="banner"><h1>Translation</h1><p>Set your defaults for every chat.</p></div>' : '<div id="scope" hidden><button id="all">All chats</button><button id="one">This chat</button></div>'}
@@ -55,7 +55,7 @@ ${tools}
 </main>
 ${dashboard?'':'<footer><button id="quick">'+icon('translate')+'Quick translate</button><button id="open">Dashboard '+icon('arrow')+'</button></footer>'}
 `;
-let settings, chat = '', scoped = false;
+let settings, chat = '', scoped = false, loadId = 0, requestId = 0;
 const personalKeys = ['source','read','reply','inline','incoming','outgoing','live','paused'];
 function redraw() {
   const overrides = scoped ? settings.profiles['chat:'+chat] : {};
@@ -78,8 +78,18 @@ function redraw() {
   }
 }
 async function load() {
+  const id = ++loadId;
   const next = await chrome.storage.local.get({...defaults,profiles:{}});
-  if (next.cloud !== settings?.cloud) cache.clear();
+  if (id !== loadId) return;
+  if (next.cloud !== settings?.cloud) {
+    cache.clear();
+    if (dashboard && settings) {
+      requestId++;
+      field('run').disabled = false;
+      field('result').textContent = '';
+      field('actions').hidden = field('timing').hidden = true;
+    }
+  }
   settings = next;
   if (dashboard) warmLocal(settings.source,settings.read,settings.reply);
   redraw();
@@ -207,6 +217,7 @@ if (dashboard) {
     }
   };
   field('run').onclick = async () => {
+    const id = ++requestId;
     const original = field('original').value;
     const to = field('to').value;
     field('actions').hidden = field('timing').hidden = true;
@@ -218,6 +229,7 @@ if (dashboard) {
       const cached = cache.has(JSON.stringify([original,from,to]));
       const start = performance.now();
       const {result} = await translate(original,from,to);
+      if (id !== requestId) return;
       const elapsed = performance.now() - start;
       const duration = elapsed < 1000 ? Math.max(1, Math.round(elapsed)) + ' ms' : (elapsed/1000).toFixed(2) + ' s';
       field('timing').textContent = (cached ? 'Cached' : settings.cloud ? 'Google Translate' : 'On device') + ' in ' + duration;
@@ -232,8 +244,14 @@ if (dashboard) {
         await savePhrase(original,result,to);
         field('save').textContent = 'Saved';
       };
-    } catch(e) {field('result').textContent=e.message;}
-    finally {field('run').disabled=false;}
+    } catch(e) {
+      if (id !== requestId) return;
+      const result = field('result');
+      if (/extension context invalidated/i.test(e.message) || !chrome.runtime?.id) {
+        result.textContent = 'Relay disconnected. Save your text before reloading. ';
+        action(result,'Reload tab',()=>location.reload());
+      } else result.textContent = e.message;
+    } finally {if (id === requestId) field('run').disabled=false;}
   };
 }
 chrome.storage.local.onChanged.addListener(changes=>{

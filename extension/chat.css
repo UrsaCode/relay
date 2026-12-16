@@ -19,7 +19,7 @@
   border-radius:5px;
 }
 .relay-ui button:hover {opacity:1;background:#19b48b28}
-.relay-draft,.relay-selection {
+.relay-draft,.relay-selection,.relay-reconnect {
   position:fixed;
   z-index:2147483646;
   background:#113b33;
@@ -31,6 +31,7 @@
   max-height:min(190px,40vh);
   overflow:auto;
 }
+.relay-reconnect {bottom:16px;right:16px}
 .relay-draft button,.relay-selection button {color:#acf6dc;opacity:1}
 [data-relay-mask="hide"] { display:none!important }
 [data-relay-mask="text"] { font-size:0!important;line-height:0!important }

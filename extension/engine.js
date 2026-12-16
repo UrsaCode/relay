@@ -57,7 +57,8 @@ async function replyLanguage(text) {
   return detectLocal(text);
 }
 
-async function requestPlain(text, from, to) {
+async function requestPlain(text, from, to, cloud) {
+  if (cloud !== settings.cloud) throw Error('Translation engine changed. Try again.');
   if (settings.cloud) {
     const data = await chrome.runtime.sendMessage({type:'translate',text,from,to});
     if (data.error) throw Error(data.error);
@@ -73,6 +74,7 @@ async function requestPlain(text, from, to) {
 // Keep layout outside the model. Try one batch for context and speed, then
 // retry by line only if the provider merged or split the source lines.
 async function request(text, from, to) {
+  const cloud = settings.cloud;
   const parts = text.split(/(\r\n|[\r\n\u2028\u2029])/);
   const fields = [];
   for (let i = 0; i < parts.length; i += 2) {
@@ -84,7 +86,7 @@ async function request(text, from, to) {
   }
   if (!fields.length) return {result:text, language:from};
   const batch = fields.map(f=>f.body).join('\n');
-  const response = await requestPlain(batch,from,to);
+  const response = await requestPlain(batch,from,to,cloud);
   const lines = response.result.trim().split(/\r\n|[\r\n\u2028\u2029]/).filter(s=>s.trim());
   if (lines.length !== fields.length) {
     let cursor = 0;
@@ -92,7 +94,7 @@ async function request(text, from, to) {
       while (cursor < fields.length) {
         const n = cursor++;
         const translated = fields.length === 1 ? response :
-          await requestPlain(fields[n].body,from === 'auto' ? response.language || from : from,to);
+          await requestPlain(fields[n].body,from === 'auto' ? response.language || from : from,to,cloud);
         lines[n] = translated.result.replace(/[\r\n\u2028\u2029]+/g,' ');
       }
     };

@@ -1,5 +1,33 @@
 let settings, generation = 0;
 const whatsapp = location.hostname === 'web.whatsapp.com';
+let retired = false;
+function connected(error) {
+  if (retired) return false;
+  try {
+    if (chrome.runtime?.id && !/extension context invalidated/i.test(error?.message)) return true;
+  } catch { /* Chrome can revoke the entire extension API on update. */ }
+  retired = true;
+  generation++;
+  observer.disconnect();
+  visible.disconnect();
+  clearTimeout(timer);
+  clearTimeout(draft?.timer);
+  draft = null;
+  dirty.clear();
+  cache.clear();
+  models.clear();
+  restoreOriginal(document);
+  document.querySelectorAll('.relay-ui').forEach(el=>el.remove());
+  if (!settings?.enabled) return false;
+  settings.enabled = false;
+  const notice = panel('reconnect');
+  notice.setAttribute('role','status');
+  display(notice,'Relay disconnected. Save any draft before reloading this tab.');
+  button(notice,'Reload tab',()=>location.reload());
+  button(notice,'Dismiss',()=>notice.remove());
+  document.body.append(notice);
+  return false;
+}
 function chatName() {
   if (!whatsapp) return '';
   const title = document.querySelector('#main header [data-testid="conversation-info-header-chat-title"], #main header span[title]');
@@ -33,7 +61,7 @@ function button(parent, label, fn) {
   b.textContent = label;
   b.onclick = event => {
     event.stopPropagation();
-    if (event.isTrusted) fn();
+    if (event.isTrusted && (parent.classList.contains('relay-reconnect') || connected())) fn();
   };
   parent.append(b);
   return b;
@@ -227,6 +255,7 @@ function replaceInline(row, result, runs) {
 
 const rows = new WeakMap();
 const visible = new IntersectionObserver(entries => {
+  if (!connected()) return;
   for (const {target,isIntersecting} of entries) {
     if (isIntersecting) rows.get(target)?.auto();
   }
@@ -262,7 +291,7 @@ function bindMessage(row) {
     display(el,'Translating...');
     try {
       const {result,language,runs} = await translateMessage(row,text,settings.source,target);
-      if (!el.isConnected) return;
+      if (!el.isConnected || !connected()) return;
       if (result.trim() === text.trim()) {
         el.replaceChildren();
         if (settings.reply !== 'auto' && settings.reply !== target) {
@@ -283,6 +312,7 @@ function bindMessage(row) {
       }
       button(el,state.replacement ? 'Show original' : 'Hide',reset);
     } catch (e) {
+      if (!el.isConnected || !connected(e)) return;
       display(el,e.message);
       button(el,'Retry',run);
     }
@@ -315,7 +345,7 @@ function bindDraft(box) {
   }
   state.position = position;
   position();
-  const current = () => draft === state && box.isConnected && readText(box) === text;
+  const current = () => draft === state && connected() && box.isConnected && readText(box) === text;
   function reset() {
     el.replaceChildren();
     button(el,'⇄ Translate draft',run);
@@ -359,6 +389,7 @@ function bindDraft(box) {
       copyButton(el,result);
       button(el,'×',reset);
     } catch (e) {
+      if (!current() || !connected(e)) return;
       display(el,e.message);
       button(el,'Retry',run);
       button(el,'×',reset);
@@ -374,7 +405,7 @@ document.addEventListener('pointerdown',e => {
   if (!selectionPanel?.contains(e.target)) selectionPanel?.remove();
 },true);
 document.addEventListener('pointerup',e => {
-  if (!settings?.enabled || e.target.closest('.relay-ui,[contenteditable=true],input,textarea')) return;
+  if (!settings?.enabled || !connected() || e.target.closest('.relay-ui,[contenteditable=true],input,textarea')) return;
   const text = window.getSelection()?.toString();
   if (!text?.trim()) return;
   const el = selectionPanel = panel('selection');
@@ -389,6 +420,7 @@ document.addEventListener('pointerup',e => {
       copyButton(el,result);
       saveButton(el,text,result,settings.read);
     } catch (err) {
+      if (!el.isConnected || !connected(err)) return;
       display(el,err.message);
       button(el,'Retry',run);
     }
@@ -412,6 +444,7 @@ const dirty = new Set();
 let timer;
 function scan() {
   timer = null;
+  if (!connected()) return;
   if (chatName() !== activeChat) {
     refresh();
     return;
@@ -452,12 +485,19 @@ const observer = new MutationObserver(changes => {
   }
 });
 async function refresh() {
+  if (!connected()) return;
   const id = ++generation;
-  const global = await chrome.storage.local.get({...defaults, profiles:{}});
+  let global;
+  try {
+    global = await chrome.storage.local.get({...defaults, profiles:{}});
+  } catch (error) {
+    if (connected(error)) console.warn('Relay could not read settings.', error.message);
+    return;
+  }
+  if (!connected() || id !== generation) return;
   const name = chatName();
   const profile = global.profiles['chat:' + name];
   const next = {...global, ...profile, enabled:global.enabled && !profile?.paused};
-  if (id !== generation) return;
   if (!next.enabled || next.cloud !== settings?.cloud) cache.clear();
   activeChat = name;
   settings = next;
@@ -478,4 +518,6 @@ async function refresh() {
 chrome.storage.local.onChanged.addListener(changes => {
   if (Object.keys(changes).some(key => key === 'profiles' || key in defaults)) refresh();
 });
+window.addEventListener('focus',()=>connected());
+window.addEventListener('pageshow',()=>connected());
 refresh();

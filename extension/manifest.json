@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Relay",
+  "description": "Read messages and preview translated replies in WhatsApp Web. Translate selected text on Telegram and Discord.",
+  "version": "1.2.0",
+  "icons": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
+  "permissions": ["storage"],
+  "optional_host_permissions": ["https://translate.googleapis.com/*"],
+  "background": {"service_worker":"worker.js"},
+  "options_page": "dashboard.html",
+  "action": {"default_popup":"popup.html","default_title":"Relay translation settings"},
+  "content_scripts": [{
+    "matches":["https://web.whatsapp.com/*","https://web.telegram.org/*","https://discord.com/*"],
+    "js":["settings.js","engine.js","content.js"],
+    "css":["chat.css"]
+  }]
+}

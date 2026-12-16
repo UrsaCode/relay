@@ -1,0 +1,11 @@
+__pycache__/
+*.zip
+.venv/
+venv/
+.env
+.env.*
+*.pyc
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/

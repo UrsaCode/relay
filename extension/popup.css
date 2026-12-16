@@ -1,0 +1,93 @@
+:root{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:#153f36;background:#f6f9f7;--green:#087858;--line:#dce8e2;--muted:#516c63;--mint:#d9f5e8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body.popup{width:372px}
+::selection{background:#b6efda}
+svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--green)}
+button,select,label:has(input){cursor:pointer}
+button,a,.brand,header,.power,footer,.row,#scope{display:flex;align-items:center;gap:10px}
+button,a{border:none;border-radius:9px;font-weight:600;text-decoration:none;background:transparent;color:#126449;padding:9px 12px;justify-content:center}
+button:hover,a:hover{background:#e8f1eb}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #3aaa8a;outline-offset:2px}
+header,footer{background:white;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;letter-spacing:-.85px;font-weight:700;gap:9px}
+.brand img{width:34px}
+.power{font-weight:600;color:var(--green);font-size:13px}
+input[type=checkbox]{appearance:none;margin:0 0 0 auto;padding:3px;width:36px;height:21px;flex:none;border-radius:16px;background:#b5c6be;cursor:pointer;transition:background .2s}
+input:checked{background:var(--green)}
+input[type=checkbox]:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;transition:transform .18s;box-shadow:0 1px 3px #003c302b}
+input:checked:before{transform:translateX(15px)}
+.popup main{padding:15px 17px}
+.languages,.sheet,article{border:1px solid var(--line);border-radius:15px;padding:0 16px;background:white}
+.languages{background:#e0f5eb;border-color:#c3e8d8;padding:0 14px}
+.pick{display:block;font-size:13px;color:#416358;font-weight:500}
+select{border:none;background:transparent;font-weight:600;color:#103e32;max-width:100%;text-overflow:ellipsis}
+.languages>.pick{display:flex;align-items:center;gap:9px;min-height:39px;color:var(--ink,#153f36)}
+.languages>.pick select{max-width:47%;margin-left:auto;text-align:right;font-size:14px;color:#075942}
+h2{font-size:14px;letter-spacing:-.15px;margin:15px 2px 7px}
+.row{min-height:42px;font-weight:500;font-size:13px}
+.row svg{color:var(--green)}
+.row+.row{border-top:1px solid #e8efeb}
+p,#customNote{color:var(--muted)}
+#note,#customNote{font-size:12px;padding-bottom:12px}
+footer{border-top:1px solid var(--line);padding:9px 12px}
+footer button{font-size:13px;padding:8px}
+#open,.primary{background:#105341;color:white;padding:9px 14px}
+#open:hover,.primary:hover{background:#087858}
+#scope{padding:3px;background:#e6eee9;border-radius:11px;margin-bottom:10px;gap:0}
+#scope button{flex:1;font-size:13px;padding:6px}
+#scope .active{background:white;box-shadow:0 2px 4px #14352812}
+#personal strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#customNote{margin:10px 0 0}
+.dashboard{display:grid;grid-template-columns:245px 1fr;min-height:100vh;font-size:15px}
+aside{background:white;border-right:1px solid var(--line);padding:32px 20px;display:flex;flex-direction:column;gap:42px}
+aside .brand{padding-left:12px;font-size:28px}
+aside img{width:40px}
+nav{display:grid;gap:6px}
+nav a{justify-content:start;color:var(--muted);padding:13px 16px;gap:14px}
+nav a.active{background:var(--mint);color:#075942}
+.asideFoot{margin-top:auto;padding:20px 12px 0;border-top:1px solid var(--line)}
+small{color:var(--muted);display:block;margin-top:18px}
+.dashboard main{width:min(730px,90%);margin:0 auto;padding:50px 0 60px}
+h1{font-size:34px;letter-spacing:-1.2px;line-height:1.2;margin-bottom:8px}
+.banner{padding:30px;background:#e0f5eb url(flight.svg) no-repeat right bottom;background-size:auto 100%;border-radius:18px;margin-bottom:18px}
+.dashboard .languages{background:white;border-color:var(--line);padding:0 24px}
+.dashboard .pick,.dashboard .languages>.pick select,.dashboard .row{font-size:15px}
+.dashboard .languages>.pick,.dashboard .row{min-height:55px}
+.dashboard h2{font-size:18px;margin:26px 0 10px}
+.dashboard .sheet,article{padding:0 24px}
+.dashboard #note{font-size:14px;padding-bottom:18px}
+section>p{margin-bottom:24px}
+#translate .sheet,article{padding:22px}
+#translate .pick{display:inline-grid;width:49%;gap:6px}
+#translate select{font-size:19px;margin-left:-4px;width:94%}
+textarea,input[type=search]{width:100%;padding:14px;border:1px solid #c9dcd2;border-radius:10px;background:white}
+textarea{resize:vertical;min-height:140px;margin:20px 0 14px;font-size:18px}
+#original,#result,article,article strong,article p{tab-size:4;overflow-wrap:anywhere;white-space:pre-wrap}
+#result:not(:empty){border-top:1px solid var(--line);padding:18px 0 8px;font-size:20px;margin-top:20px}
+article{margin-top:14px}
+article strong{font-size:18px}
+article p{margin-top:6px}
+article button,#actions button{display:inline-flex;background:#e7f4ee;margin:14px 8px 0 0}
+article button:hover,#actions button:hover{background:#c6eadb}
+@media(max-width:980px){.banner{background-size:46% auto}.dashboard{grid-template-columns:215px 1fr}}
+@media(max-width:760px){.dashboard{display:block}aside{padding:15px;gap:12px}nav{grid-template-columns:1fr 1fr}nav a{padding:8px;font-size:13px;gap:6px}.asideFoot{position:absolute;right:16px;top:25px;padding:0;border:none}small{display:none}.dashboard main{padding-top:24px}.banner{padding:20px 18px 75px;background-size:auto 84px}}
+@media(prefers-reduced-motion:reduce){input,input:before{transition:none!important}}
+.popup header{padding:10px 17px}
+.popup main{padding:10px 16px}
+.popup h2{margin:10px 2px 5px}
+.popup .row{min-height:38px}
+.popup #scope{margin-bottom:7px}
+.popup footer{padding:7px 10px}
+.popup #note{padding-bottom:9px}
+
+.languages>.pick svg{color:var(--green);width:18px}
+.languages>.pick+.pick{border-top:1px solid #bddfd1}
+.dashboard .languages>.pick+.pick{border-color:var(--line)}
+.popup .row{min-height:36px}
+.popup #scope button{padding:4px}
+.popup #note{font-size:12px;line-height:1.35}
+@media(max-width:500px){.dashboard .languages{padding:0 10px}.dashboard .languages>.pick{font-size:13px}}

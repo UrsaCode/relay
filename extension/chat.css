@@ -1,0 +1,54 @@
+.relay-ui {
+  font: 13px/1.45 system-ui,sans-serif;
+  text-align:start;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  user-select:text;
+  color:inherit;
+}
+.relay-ui[hidden] {display:none}
+.relay-ui > span {display:block;white-space:pre-wrap!important;tab-size:4;border-inline-start:2px solid #1abc91;padding-inline:8px;margin:5px 0}
+.relay-ui button {
+  font:600 12px/1.6 system-ui,sans-serif;
+  background:transparent;
+  border:0;
+  padding:1px 5px;
+  color:inherit;
+  opacity:.8;
+  cursor:pointer;
+  border-radius:5px;
+}
+.relay-ui button:hover {opacity:1;background:#19b48b28}
+.relay-draft,.relay-selection {
+  position:fixed;
+  z-index:2147483646;
+  background:#113b33;
+  color:white;
+  box-shadow:0 3px 16px #001d1833;
+  padding:6px 10px;
+  border-radius:12px;
+  max-width:min(300px,90vw);
+  max-height:min(190px,40vh);
+  overflow:auto;
+}
+.relay-draft button,.relay-selection button {color:#acf6dc;opacity:1}
+[data-relay-mask="hide"] { display:none!important }
+[data-relay-mask="text"] { font-size:0!important;line-height:0!important }
+[data-relay-mask="text"] > :not([data-relay-mask]):not(.relay-ui) { font-size:14px;line-height:1.4 }
+.relay-ui.relay-replacement {
+  display:inline;
+  font:normal 15px/1.4 system-ui,sans-serif;
+  white-space:pre-wrap!important;
+  tab-size:4;
+  overflow-wrap:anywhere;
+  unicode-bidi:isolate;
+}
+.relay-line {font-size:13px;line-height:1.45}
+
+.relay-ui strong {font-weight:700}
+.relay-ui em {font-style:italic}
+.relay-ui s {text-decoration:line-through}
+.relay-ui u {text-decoration:underline}
+.relay-ui code {font:0.94em/1.4 Consolas,monospace;white-space:pre-wrap}
+[data-relay-mask="text"]:not([data-pre-plain-text]) {display:contents!important}
+.relay-replacement::after {content:" "}

@@ -16,6 +16,8 @@ Translate WhatsApp Web conversations in place. Write a reply in your own languag
 
 **Keep the conversation readable.** Quoted replies stay above the message. Expand long messages with WhatsApp’s own **Read more** button. Relay preserves line breaks, lists, indentation and supported emphasis.
 
+**Review long replies (development build).** Scroll through a translated draft while keeping the controls in view. After **Use translation**, choose **Restore draft** to get your original text back. Editing the draft or switching chats clears this option. Relay never sends the reply for you.
+
 **Set preferences for each chat.** Read in English, reply in Spanish and pause translation for a group that already speaks your language.
 
 **Save useful phrases.** Search either language, copy a translation or listen with an installed voice.
@@ -131,6 +133,7 @@ python tests/smoke.py
 python tests/dashboard.py
 python tests/reload.py
 python tests/engines.py
+python tests/drafts.py
 ```
 
 See [Contributing](CONTRIBUTING.md) for project layout, optional integration checks and release packaging. Report sensitive bugs through [private vulnerability reporting](SECURITY.md).

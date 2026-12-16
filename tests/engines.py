@@ -77,6 +77,18 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as folder, sync_playwright()
             expect(page.locator("#run")).to_be_enabled(timeout=95000)
             print("Ollama:",result.inner_text())
             assert "hello" in result.inner_text().lower()
+            for sample in ["Hola", "¿Cómo estás? 👋", "شكرا جزيلا",
+                           "Buenos días.\n\n  1. El tren sale a las nueve.\n  2. Trae tu billete.",
+                           "\n".join(f"{i}. El autobús sale a las ocho." for i in range(1,21))]:
+                page.locator("#original").fill(sample)
+                page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=95000)
+                expect(page.locator("#actions")).to_be_visible()
+                output = result.text_content()
+                assert output != sample and output.count("\n") == sample.count("\n")
+                if "👋" in sample:
+                    assert "👋" in output
+            print("Ollama short phrases, emoji and multiline checks passed")
             break
         expect(result).to_have_text("1. Hello 2. Goodbye")
         assert result.text_content()=="1. Hello\n\n    2. Goodbye"

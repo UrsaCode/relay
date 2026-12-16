@@ -39,6 +39,7 @@ python tests/smoke.py
 python tests/dashboard.py
 python tests/reload.py
 python tests/engines.py
+python tests/drafts.py
 python scripts/check_community.py
 ```
 

@@ -33,6 +33,16 @@
 }
 .relay-reconnect {bottom:16px;right:16px}
 .relay-draft button,.relay-selection button {color:#acf6dc;opacity:1}
+.relay-draft,.relay-selection {box-sizing:border-box}
+.relay-draft > span,.relay-selection > span {
+  max-height:min(30vh,220px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  unicode-bidi:plaintext;
+  scrollbar-width:thin;
+}
+.relay-draft > span {max-height:min(30vh,var(--relay-preview-height,220px))}
+.relay-line > span {unicode-bidi:plaintext}
 [data-relay-mask="hide"] { display:none!important }
 [data-relay-mask="text"] { font-size:0!important;line-height:0!important }
 [data-relay-mask="text"] > :not([data-relay-mask]):not(.relay-ui) { font-size:14px;line-height:1.4 }

@@ -21,5 +21,6 @@ jobs:
       - run: python tests/dashboard.py
       - run: python tests/reload.py
       - run: python tests/engines.py
+      - run: python tests/drafts.py
       - run: python scripts/preview.py
       - run: python scripts/package.py

@@ -72,20 +72,13 @@ async function requestPlain(text, from, to, revision) {
   return {result:await translator.translate(text), language:from};
 }
 
-// Keep layout outside the model. Try one batch for context and speed, then
-// retry by line only if the provider merged or split the source lines.
-async function request(text, from, to) {
-  const revision = settings.engine.revision;
-  const parts = text.split(/(\r\n|[\r\n\u2028\u2029])/);
-  const fields = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const line = parts[i];
-    const prefix = line.match(/^\s*(?:(?:[-*+\u2022\u25e6\u25aa\u2023]|\d+[.)]|[a-zA-Z]\)|>+)\s+)*/u)[0];
-    const body = line.slice(prefix.length).trimEnd();
-    if (!/\p{L}/u.test(body)) continue;
-    fields.push({i, prefix, body, suffix:line.slice(prefix.length + body.length)});
-  }
-  if (!fields.length) return {result:text, language:from};
+// Keep links and addresses out of language detection and translation when
+// they are the only content. A URL may include a private access token.
+function hasWords(text) {
+  return /\p{L}/u.test(text.replace(/(?:^|\s)(?:(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+)/giu,' '));
+}
+
+async function translateLines(fields,from,to,revision) {
   const batch = fields.map(f=>f.body).join('\n');
   const response = await requestPlain(batch,from,to,revision);
   const lines = response.result.trim().split(/\r\n|[\r\n\u2028\u2029]/).filter(s=>s.trim());
@@ -101,10 +94,54 @@ async function request(text, from, to) {
     };
     await Promise.all(Array.from({length:Math.min(3,fields.length)},retry));
   }
-  fields.forEach(({i,prefix,body,suffix},n)=>{
-    parts[i] = prefix + (lines[n]?.trim() || body) + suffix;
-  });
-  return {result:parts.join(''),language:response.language};
+  fields.forEach((field,n)=>{ field.result = lines[n]?.trim() || field.body; });
+  return response.language;
+}
+
+// Preserve separators outside the model. Split at line boundaries first,
+// then at whitespace in long paragraphs, keeping emoji clusters together.
+function splitLongLine(line,limit) {
+  const pieces = [];
+  while (line.length > limit) {
+    let end = line.slice(0,limit).search(/\s+\S*$/u);
+    if (end < limit/2) {
+      const clusters = new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(line);
+      const cluster = clusters.containing(limit);
+      end = cluster.index || cluster.segment.length;
+    }
+    pieces.push(line.slice(0,end));
+    line = line.slice(end);
+  }
+  pieces.push(line);
+  return pieces;
+}
+
+async function request(text, from, to) {
+  const {revision,id} = settings.engine;
+  const limit = id === 'ollama' ? 1800 : 3600;
+  const parts = [];
+  let fields = [], size = 0, language;
+  async function flush() {
+    const detected = await translateLines(fields,from,to,revision);
+    language ||= detected;
+    fields = [];
+    size = 0;
+  }
+  for (const line of text.split(/(\r\n|[\r\n\u2028\u2029])/)) {
+    if (!hasWords(line)) { parts.push(line); continue; }
+    for (const piece of splitLongLine(line,limit)) {
+      const prefix = piece.match(/^\s*(?:(?:[-*+\u2022\u25e6\u25aa\u2023]|\d+[.)]|[a-zA-Z]\)|>+)\s+)*/u)[0];
+      const body = piece.slice(prefix.length).trimEnd();
+      if (!hasWords(body)) { parts.push(piece); continue; }
+      if (fields.length && (size + body.length > limit || fields.length >= 50)) await flush();
+      const field = {body};
+      parts.push(prefix,field,piece.slice(prefix.length + body.length));
+      fields.push(field);
+      size += body.length + 1;
+    }
+  }
+  if (fields.length) await flush();
+  return {result:parts.map(part=>part.result ?? part).join(''),language:language || from};
 }
 
 function translate(text, from, to) {

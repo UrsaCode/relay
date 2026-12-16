@@ -272,7 +272,7 @@ function bindMessage(row) {
   if (old) restoreOriginal(row);
   old?.el.remove();
   visible.unobserve(row);
-  if (!text || !/\p{L}/u.test(text)) return;
+  if (!text || !hasWords(text)) return;
   const el = panel('line');
   const anchor = messageParts(row).at(-1);
   if (!anchor) return;
@@ -291,7 +291,7 @@ function bindMessage(row) {
     display(el,'Translating...');
     try {
       const {result,language,runs} = await translateMessage(row,text,settings.source,target);
-      if (!el.isConnected || !connected()) return;
+      if (!el.isConnected || !connected() || messageText(row) !== text) return;
       if (result.trim() === text.trim()) {
         el.replaceChildren();
         if (settings.reply !== 'auto' && settings.reply !== target) {
@@ -327,27 +327,55 @@ function bindMessage(row) {
 }
 
 let draft;
-function bindDraft(box) {
+function bindDraft(box, undo = null) {
   const text = box && readText(box);
-  if (draft?.box === box && draft?.text === text && draft?.el.isConnected) return;
+  if (draft?.box === box && draft?.text === text && draft?.el.isConnected) {
+    draft.position();
+    return;
+  }
   draft?.el.remove();
   clearTimeout(draft?.timer);
   draft = null;
-  if (!text) return;
+  if (!text || (!undo && !hasWords(text))) return;
   const el = panel('draft');
   const state = draft = {box,text,el};
   document.body.append(el);
   function position() {
     const rect = box.getBoundingClientRect();
-    el.style.bottom = Math.max(8,innerHeight - rect.top + 19) + 'px';
-    el.style.left = Math.max(8,rect.left) + 'px';
-    el.style.maxWidth = Math.max(180,rect.width) + 'px';
+    const top = box.closest('footer').getBoundingClientRect().top;
+    const bottom = Math.max(8,Math.min(innerHeight - 110,innerHeight - top + 8));
+    const width = Math.min(innerWidth - 16,Math.max(220,rect.width));
+    el.style.bottom = bottom + 'px';
+    el.style.left = Math.max(8,Math.min(rect.left,innerWidth - width - 8)) + 'px';
+    el.style.maxWidth = width + 'px';
+    const height = Math.max(96,Math.min(320,innerHeight - bottom - 8));
+    el.style.maxHeight = height + 'px';
+    el.style.setProperty('--relay-preview-height',Math.min(220,height-72)+'px');
   }
   state.position = position;
   position();
-  const current = () => draft === state && connected() && box.isConnected && readText(box) === text;
+  const current = () => draft === state && connected() && box.isConnected &&
+    chatName() === activeChat && readText(box) === text;
+  function replace(value,previous) {
+    if (!current()) return;
+    box.focus();
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (!document.execCommand('insertText',false,value)) {
+      selection.collapseToEnd();
+      display(el,value);
+      copyButton(el,value);
+      button(el,'Close',reset);
+      return;
+    }
+    bindDraft(box,{previous});
+  }
   function reset() {
     el.replaceChildren();
+    if (undo?.previous) button(el,'Restore draft',()=>replace(undo.previous,null));
     button(el,'⇄ Translate draft',run);
     button(el,'×',() => {
       clearTimeout(state.timer);
@@ -370,22 +398,7 @@ function bindDraft(box) {
       const {result} = await translate(text,'auto',to);
       if (!current()) return;
       display(el,result);
-      button(el,'Use translation',() => {
-        if (!current()) return;
-        box.focus();
-        const range = document.createRange();
-        range.selectNodeContents(box);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        if (!document.execCommand('insertText',false,result)) {
-          display(el,result);
-          copyButton(el,result);
-        } else {
-          state.text = readText(box);
-          reset();
-        }
-      });
+      if (result !== text) button(el,'Use translation',()=>replace(result,text));
       copyButton(el,result);
       button(el,'×',reset);
     } catch (e) {
@@ -396,7 +409,7 @@ function bindDraft(box) {
     }
   }
   reset();
-  if (settings.live) state.timer = setTimeout(run,settings.usesWorker ? 750 : 250);
+  if (settings.live && !undo) state.timer = setTimeout(run,settings.usesWorker ? 750 : 250);
 }
 window.addEventListener('resize',()=>draft?.position());
 

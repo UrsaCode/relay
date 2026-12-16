@@ -116,7 +116,34 @@ function messageText(row) {
 }
 function readText(node, message = false, tokens = null) {
   const clone = node.cloneNode(true);
+  // Remove the empty wrapper around a quote too. Leaving it behind
+  // would turn it into a blank paragraph before the translated body.
+  if (message) {
+    for (const quote of clone.querySelectorAll('[data-testid*="quoted"]')) {
+      let wrapper = quote;
+      while (wrapper.parentElement && wrapper.parentElement !== clone &&
+             wrapper.parentElement.childNodes.length === 1) wrapper = wrapper.parentElement;
+      wrapper.remove();
+    }
+  }
   clone.querySelectorAll(message ? excluded : '.relay-ui').forEach(el=>el.remove());
+  if (message) {
+    // WhatsApp reserves space for the clock with an unmarked sibling after
+    // the body and optional expansion button. The real clock lives outside.
+    const meta = node.closest('[data-testid="msg-container"],[role="row"],.message-in,.message-out')
+      ?.querySelector('[data-testid="msg-meta"]');
+    const compact = value => value.replace(/[\s\u200e\u200f\u061c]/g,'').toLowerCase();
+    const clock = compact(meta?.textContent || '');
+    for (const body of clone.querySelectorAll('span[data-testid="selectable-text"]')) {
+      const sibling = body.nextElementSibling;
+      if (!sibling?.matches('span:last-child:not([data-testid])') || !clock) continue;
+      const stamp = compact(sibling.textContent);
+      if (!/\p{N}[:.٫]\p{N}/u.test(stamp) || !clock.includes(stamp)) continue;
+      sibling.remove();
+      if (body.nextSibling?.nodeType === Node.TEXT_NODE && !body.nextSibling.textContent.trim())
+        body.nextSibling.remove();
+    }
+  }
   if (tokens) {
     // Temporary IDs stay in this detached clone. Only plain text is translated.
     const walker = document.createTreeWalker(clone,NodeFilter.SHOW_TEXT);
@@ -268,7 +295,11 @@ function bindMessage(row) {
   const old = rows.get(row);
   if (old?.text === text && old.sent === sent && old.el.isConnected &&
       (!old.replacement || old.replacement.isConnected)) return;
-  const resume = old?.replacement?.isConnected && old.target;
+  const collapsed = !!row.querySelector('[data-testid*="read-more"],[data-testid*="readmore"]');
+  // Expanding a caption can replace the entire text subtree, including
+  // Relay's controls. Resume only a translation the reader had visible.
+  const expanded = old?.collapsed && !collapsed && text.startsWith(old.text.replace(/(?:…|\.{3})\s*$/u,'').trimEnd());
+  const resume = (old?.replacement?.isConnected || expanded) && old?.target;
   if (old) restoreOriginal(row);
   old?.el.remove();
   visible.unobserve(row);
@@ -279,15 +310,17 @@ function bindMessage(row) {
   if (anchor.matches('[data-pre-plain-text]')) anchor.append(el);
   else anchor.after(el);
   let started = false;
-  const state = {text,sent,el};
+  const state = {text,sent,el,collapsed};
   function reset() {
     if (state.replacement) restoreOriginal(row);
     state.replacement = null;
+    state.target = null;
     el.replaceChildren();
     button(el,'⇄ Translate',run);
   }
   async function run(target = settings.read) {
     started = true;
+    state.target = target;
     display(el,'Translating...');
     try {
       const {result,language,runs} = await translateMessage(row,text,settings.source,target);
@@ -302,7 +335,6 @@ function bindMessage(row) {
         }
       } else {
         if (settings.inline) {
-          state.target = target;
           state.replacement = replaceInline(row,result,runs);
         }
         if (state.replacement) el.replaceChildren();

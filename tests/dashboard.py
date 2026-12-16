@@ -115,5 +115,42 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_playwright(
     tab.get_by_text('⇄ Translate',exact=True).click()
     expect(tab.locator('.relay-replacement strong')).to_have_text('HEADING')
     expect(tab.locator('.relay-replacement code')).to_have_text('KeepMe()')
+    # A real WhatsApp caption has a quoted sibling, one span per line,
+    # a native expansion button and an extra copy of the time for spacing.
+    for inline in [True, False]:
+        page.locator('#inline').set_checked(inline)
+        tab.locator('[data-id=business1]').evaluate(r"""row => {
+          row.innerHTML = '<div data-testid="msg-container"><div data-pre-plain-text=""></div><div data-testid="msg-meta">5:12 pm</div></div>';
+          const part = row.querySelector('[data-pre-plain-text]');
+          const render = expanded => {
+            part.innerHTML = '<div><div data-testid="quoted-message"><span class="selectable-text">Earlier reply</span></div></div>' +
+              '<div><span data-testid="selectable-text" class="selectable-text"><span>hello <img alt="👋" data-testid="selectable-text">\n</span><span>\n</span>' +
+              '<span><strong data-testid="selectable-text">plans</strong>\n</span><span>  1. meet at 5:12 pm' +
+              (expanded ? ' tomorrow\n</span><span>  2. bring water</span></span>' :
+                '…</span></span> <div role="button" data-testid="caption-read-more-button">Read more</div>') +
+              '<span><span><span></span><span>5:12 pm</span></span></span></div>';
+          };
+          render(false);
+          window.originalLink = row.querySelector('[data-testid="caption-read-more-button"]');
+          window.originalLink.onclick = () => render(true);
+        }""")
+        tab.get_by_text('⇄ Translate',exact=True).click()
+        output = tab.locator('.relay-replacement' if inline else '.relay-line > span')
+        expect(output).to_contain_text('PLANS')
+        assert output.text_content() == 'HELLO 👋\n\nPLANS\n  1. MEET AT 5:12 PM…', repr(output.text_content())
+        expect(output.locator('strong')).to_have_text('PLANS')
+        expect(tab.get_by_text('Earlier reply')).to_be_visible()
+        link = tab.get_by_test_id('caption-read-more-button')
+        assert link.evaluate("el=>el===window.originalLink")
+        if inline:
+            assert output.evaluate("el=>!!(el.compareDocumentPosition(window.originalLink)&Node.DOCUMENT_POSITION_FOLLOWING)")
+        await_text = 'HELLO 👋\n\nPLANS\n  1. MEET AT 5:12 PM TOMORROW\n  2. BRING WATER'
+        link.click()
+        expect(output).to_contain_text('BRING WATER')
+        assert output.text_content() == await_text
+        expect(tab.get_by_test_id('msg-meta')).to_have_text('5:12 pm')
+        tab.get_by_text('Show original' if inline else 'Hide',exact=True).click()
+        expect(output).to_have_count(0)
+        expect(tab.get_by_text('Earlier reply')).to_be_visible()
     print("Dashboard, phrasebook, chat scope, inline expansion and restore passed")
     ctx.close()

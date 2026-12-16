@@ -64,7 +64,7 @@ Open **Relay > Dashboard** to manage chat overrides, search the phrasebook or tr
 
 ## Choose a translation engine
 
-The additional engines are in the 1.3 development build. To try them before the next release, load the [extension folder from main](https://github.com/UrsaCode/relay/archive/refs/heads/main.zip) unpacked.
+Gemini, ChatGPT, DeepL and Ollama are available in [Relay 1.3.0](https://github.com/UrsaCode/relay/releases/tag/v1.3.0) and later.
 
 Open **Dashboard > Engines** or choose an engine in the toolbar popup under **All chats**. Select **Save and use**, approve the requested site access and try a sample in **Quick translate**. The engine applies across chats, selected text and drafts.
 

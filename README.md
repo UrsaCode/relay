@@ -4,6 +4,10 @@ Translate WhatsApp Web conversations in place. Write a reply in your own languag
 
 [Download Relay](https://github.com/UrsaCode/relay/releases/latest/download/relay.zip) · [Install](#install-in-chrome) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md)
 
+![A fictional hiking group exchanges messages in Spanish. Relay shows English translations and a Spanish reply preview above an unsent English draft.](previews/conversation.png)
+
+*A fictional conversation rendered offline with Relay’s controls and sample translations. [Recreate the preview](CONTRIBUTING.md#preview-a-fictional-conversation).*
+
 <img src="previews/popup.png" width="320" align="right" alt="Relay popup with separate reading and reply languages, automatic translation and inline display options">
 
 ## What you can do
@@ -77,6 +81,7 @@ Relay caches up to 200 translation requests per page in memory. Reloading clears
 | Symptom | What to try |
 | --- | --- |
 | No controls appear | Reload the chat tab, check Relay is active and make sure the chat is not paused. On Telegram and Discord, select text first. |
+| Relay disconnected or “Extension context invalidated” | Save any unsent draft and reload the chat tab. Older tabs may still have a previous copy of Relay after an extension update. Changing engines will not reconnect that tab. |
 | Local translation unavailable | Try another language pair in an up-to-date desktop Chrome. Click **Retry** to start a required download. |
 | A message looks incomplete | Expand **Read more**. Relay can only translate text WhatsApp has loaded. |
 | Short phrases translate poorly | Set the source language manually. Slang, mixed languages and emphasis boundaries can affect phrasing. |
@@ -84,6 +89,12 @@ Relay caches up to 200 translation requests per page in memory. Reloading clears
 | Google returns an error | Check the permission and connection, retry later or switch to a supported on-device language pair. |
 
 Relay handles text. It does not transcribe voice messages or translate files or images. Chat site updates can change the markup Relay relies on. [Report a bug](https://github.com/UrsaCode/relay/issues/new/choose) with a synthetic example and omit private messages and contact details.
+
+## Get involved
+
+New here? Try a [first contribution](docs/first-contribution.md), [report a translation problem](https://github.com/UrsaCode/relay/issues/new?template=02-translation.yml) or [ask for help](SUPPORT.md). You can test the extension with fictional conversations without connecting a personal account.
+
+Read the [contribution guide](CONTRIBUTING.md) and [community guidelines](CODE_OF_CONDUCT.md). Please use [private reporting](SECURITY.md) for security or privacy vulnerabilities.
 
 ## Development
 
@@ -96,6 +107,7 @@ python -m pip install -r requirements-dev.txt
 python -m playwright install chromium --no-shell
 python tests/smoke.py
 python tests/dashboard.py
+python tests/reload.py
 ```
 
 See [Contributing](CONTRIBUTING.md) for project layout, optional integration checks and release packaging. Report sensitive bugs through [private vulnerability reporting](SECURITY.md).

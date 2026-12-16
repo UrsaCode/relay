@@ -1,0 +1,35 @@
+name: Help using Relay
+description: Ask about installation, supported languages or settings.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented examples only. Remove names, contact details, chat history and credentials from screenshots and logs.
+        [Report security or privacy vulnerabilities privately](https://github.com/UrsaCode/relay/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need help with?
+      description: Describe your goal and which screen you are looking at.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - WhatsApp Web
+        - WhatsApp Business on the web
+        - Telegram Web
+        - Discord
+        - Popup or dashboard
+        - Installation or update
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: attempts
+    attributes:
+      label: What have you tried?
+      description: Include relevant settings, browser and Relay version if known.

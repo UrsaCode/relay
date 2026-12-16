@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose a change to Relay or a new translation workflow.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented examples only. Remove names, contact details, chat history and credentials from screenshots and logs.
+        [Report security or privacy vulnerabilities privately](https://github.com/UrsaCode/relay/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should Relay behave?
+      description: Walk through one example and explain how you would tell it worked.
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Permissions and data
+      description: Would this affect what Relay reads, saves or sends? It is fine to be unsure.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+      description: What have you already tried?

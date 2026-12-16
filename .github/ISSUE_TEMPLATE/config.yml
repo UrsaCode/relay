@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security or privacy vulnerability
+    url: https://github.com/UrsaCode/relay/security/advisories/new
+    about: Send sensitive findings directly to the maintainers in private.
+  - name: Installation and troubleshooting
+    url: https://github.com/UrsaCode/relay#troubleshooting
+    about: Check common problems with language packs, missing controls and previews.

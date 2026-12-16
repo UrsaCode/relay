@@ -1,0 +1,74 @@
+name: Translation or formatting problem
+description: Report missing text, language detection, incorrect wording or lost formatting.
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented examples only. Remove names, contact details, chat history and credentials from screenshots and logs.
+        [Report security or privacy vulnerabilities privately](https://github.com/UrsaCode/relay/security/advisories/new).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - WhatsApp Web
+        - WhatsApp Business on the web
+        - Telegram Web
+        - Discord
+        - Popup or dashboard
+        - Installation or update
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Translation engine
+      options:
+        - On-device
+        - Google Translate
+        - Unsure or unrelated
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the Relay version from chrome://extensions, browser version and operating system.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language settings
+      description: List source, reading and reply languages. Mention auto-detect and inline mode if used.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Fictional source message
+      description: Use a short made-up example. Keep the original spacing and line breaks.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed translation
+      description: Include the output for the fictional sample. Describe any missing formatting.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: Expected translation or layout
+      description: Explain the difference in meaning or layout. A fluent translation is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Quick translate comparison
+      description: Optional. Does the same example behave differently in Dashboard > Quick translate? Keep your usual engine.

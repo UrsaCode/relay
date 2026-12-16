@@ -1,0 +1,28 @@
+name: Documentation improvement
+description: Point out a missing step, unclear wording or broken link.
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented examples only. Remove names, contact details, chat history and credentials from screenshots and logs.
+        [Report security or privacy vulnerabilities privately](https://github.com/UrsaCode/relay/security/advisories/new).
+  - type: input
+    id: page
+    attributes:
+      label: Page or section
+      description: Give the file name, heading or public link.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What was unclear or missing?
+      description: Tell us what you tried and where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Proposed correction
+      description: A sentence, example or small patch is welcome.

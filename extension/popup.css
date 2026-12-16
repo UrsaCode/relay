@@ -91,3 +91,14 @@ article button:hover,#actions button:hover{background:#c6eadb}
 .popup #scope button{padding:4px}
 .popup #note{font-size:12px;line-height:1.35}
 @media(max-width:500px){.dashboard .languages{padding:0 10px}.dashboard .languages>.pick{font-size:13px}}
+
+#provider{flex:1;min-width:0}
+#manage{flex:none;padding:6px 8px;background:#e7f4ee}
+.dashboard .setup{display:grid;gap:16px;padding:24px}
+.setup .pick{display:grid;gap:6px}
+.setup input,.setup select{width:100%;padding:12px;border:1px solid #c9dcd2;border-radius:10px;background:white}
+.setup small{display:block}
+.setup small,#details{overflow-wrap:anywhere;color:var(--muted)}
+#current,#note{overflow-wrap:anywhere}
+.setup .row{flex-wrap:wrap}
+#feedback:empty{display:none}

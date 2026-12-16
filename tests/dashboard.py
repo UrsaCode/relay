@@ -32,6 +32,12 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_playwright(
     page.goto(worker.url.replace("worker.js","dashboard.html"))
     expect(page.locator('#read')).to_have_value('en')
     preview(page,'dashboard.png')
+    page.locator("#provider").select_option("gemini")
+    expect(page.locator("#choice")).to_have_value("gemini")
+    expect(page.locator("#apiKey")).to_be_visible()
+    preview(page,'engines.png')
+    page.locator('a[href="#settings"]').click()
+    expect(page.locator("#provider")).to_have_value("local")
     worker.evaluate("""() => {
       self.translate = async ({text,to})=>({result:'Hello',language:'es'});
       return chrome.storage.local.set({cloud:true,profiles:{'chat:Test':{paused:true}}});

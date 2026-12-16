@@ -10,7 +10,7 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as folder, sync_playwright()
     # Pregrant the provider only in this throwaway test profile.
     manifest = ext / "manifest.json"
     data = json.loads(manifest.read_text(encoding="utf-8-sig"))
-    data["host_permissions"] = data.pop("optional_host_permissions")
+    data["host_permissions"] = [data.pop("optional_host_permissions")[0]]
     manifest.write_text(json.dumps(data))
     ctx = p.chromium.launch_persistent_context(Path(folder)/"profile", channel="chromium",
         headless=True, args=[f"--disable-extensions-except={ext}", f"--load-extension={ext}"])

@@ -58,21 +58,43 @@ Select text with the mouse and click **Translate selection** on WhatsApp Web, Te
 
 ## Dashboard
 
-Open **Relay > Dashboard** to manage chat overrides, search the phrasebook or translate outside a conversation. In **Quick translate**, press Ctrl+Enter to translate. A timing label shows whether the result came from your device, Google or the cache.
+Open **Relay > Dashboard** to manage chat overrides, search the phrasebook or translate outside a conversation. In **Quick translate**, press Ctrl+Enter to translate. A timing label shows the engine used or whether the result came from the cache.
 
 ![Relay dashboard showing language preferences and translation controls](previews/dashboard.png)
 
+## Choose a translation engine
+
+The additional engines are in the 1.3 development build. To try them before the next release, load the [extension folder from main](https://github.com/UrsaCode/relay/archive/refs/heads/main.zip) unpacked.
+
+Open **Dashboard > Engines** or choose an engine in the toolbar popup under **All chats**. Select **Save and use**, approve the requested site access and try a sample in **Quick translate**. The engine applies across chats, selected text and drafts.
+
+| Engine | Setup |
+| --- | --- |
+| Chrome on device | The default. Click Translate to download a language pack if needed. |
+| Google Translate | Grant access to Google. This unofficial endpoint may change or impose limits. |
+| Gemini | Enter a [Gemini API key](https://aistudio.google.com/apikey). The default is `gemini-3.1-flash-lite`. |
+| ChatGPT (OpenAI API) | Enter an [OpenAI API key](https://platform.openai.com/api-keys). API billing is separate from ChatGPT subscriptions. The default is `gpt-4.1-mini`. |
+| DeepL | Enter a [DeepL API key](https://www.deepl.com/your-account/keys). Relay recognizes Free keys ending in `:fx` and uses the Pro endpoint for other keys. |
+| Ollama | Start [Ollama](https://ollama.com/) and enter an installed local model from `ollama list`. For the default model, run `ollama pull gemma3:4b` if needed. |
+
+![Relay engine setup with an empty Gemini API key field](previews/engines.png)
+
+For Gemini, OpenAI and Ollama, choose a model that supports structured JSON output. Ollama must be reachable at `http://127.0.0.1:11434`. If it denies access, set [OLLAMA_ORIGINS](https://docs.ollama.com/faq) to the extension origin shown on the Engines page and restart Ollama.
+
+**Hosted APIs may charge for each request.** Turn off automatic translation and live previews before switching if you want to translate manually. API keys stay in Chrome session storage. Switching engines, clicking **Forget key**, restarting Chrome or reloading the extension clears the key. Forgetting a key returns Relay to Chrome on device.
+
 ## Privacy and permissions
 
-**On-device translation is the default.** Relay uses Chrome’s language detector and translator. Installed packs can work offline. Availability depends on the browser, device and language pair. The menu lists over 100 language choices across engines. Relay never switches to Google automatically.
+**On-device translation is the default.** Relay uses Chrome’s language detector and translator. Installed packs can work offline. Availability depends on the browser, device and language pair. The menu lists over 100 language choices across engines. Relay never falls back to a different service automatically.
 
 | Access | Purpose |
 | --- | --- |
 | WhatsApp Web, Telegram Web and Discord | Read displayed text and insert translation controls. Page scripts may see translations placed on the page. |
 | Local extension storage | Save preferences, customized chat titles and phrases you explicitly save, including both source and translated text. |
-| Optional access to `translate.googleapis.com` | Translate text when you enable **Use Google Translate** and grant permission. |
+| Optional provider access | Contact the chosen translation service or the local Ollama server. |
+| Extension session storage | Hold your API key separately from settings and chat content. |
 
-**Google mode sends text to Google outside the encrypted chat.** Depending on settings this includes visible messages, selected text, unsent drafts, live previews and the last incoming message for language matching. The endpoint is unofficial and may change, fail or impose limits. Disabling the option removes its host permission. Requests already sent cannot be recalled.
+**Hosted engines receive text outside the encrypted chat.** Depending on settings this includes visible messages, selected text, unsent drafts, live previews and the last incoming message for language matching. Switching engines removes the previous host permission. Requests already sent cannot be recalled.
 
 Relay caches up to 200 translation requests per page in memory. Reloading clears the cache. Use **Phrasebook > Remove** to delete a phrase and **Chat preferences > Restore defaults** to remove an override. Read the [privacy policy](PRIVACY.md) for details.
 
@@ -108,6 +130,7 @@ python -m playwright install chromium --no-shell
 python tests/smoke.py
 python tests/dashboard.py
 python tests/reload.py
+python tests/engines.py
 ```
 
 See [Contributing](CONTRIBUTING.md) for project layout, optional integration checks and release packaging. Report sensitive bugs through [private vulnerability reporting](SECURITY.md).

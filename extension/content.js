@@ -396,7 +396,7 @@ function bindDraft(box) {
     }
   }
   reset();
-  if (settings.live) state.timer = setTimeout(run,settings.cloud ? 750 : 250);
+  if (settings.live) state.timer = setTimeout(run,settings.usesWorker ? 750 : 250);
 }
 window.addEventListener('resize',()=>draft?.position());
 
@@ -489,7 +489,7 @@ async function refresh() {
   const id = ++generation;
   let global;
   try {
-    global = await chrome.storage.local.get({...defaults, profiles:{}});
+    global = await readSettings();
   } catch (error) {
     if (connected(error)) console.warn('Relay could not read settings.', error.message);
     return;
@@ -498,7 +498,7 @@ async function refresh() {
   const name = chatName();
   const profile = global.profiles['chat:' + name];
   const next = {...global, ...profile, enabled:global.enabled && !profile?.paused};
-  if (!next.enabled || next.cloud !== settings?.cloud) cache.clear();
+  if (!next.enabled || next.engine.revision !== settings?.engine.revision) cache.clear();
   activeChat = name;
   settings = next;
   if (whatsapp) warmLocal(settings.source,settings.read,settings.reply);

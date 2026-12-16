@@ -38,12 +38,15 @@ python -m playwright install chromium --no-shell
 python tests/smoke.py
 python tests/dashboard.py
 python tests/reload.py
+python tests/engines.py
 python scripts/check_community.py
 ```
 
 The browser tests load Relay against synthetic conversations in temporary Chromium profiles. The smoke suite covers message handling, formatting, selections and drafts. The dashboard suite covers preferences, saved phrases and inline rendering. The reload suite exercises a provider switch and a disconnected chat tab. The community check validates issue forms and local documentation links.
 
 Set `RELAY_UPDATE_PREVIEWS=1` when running the dashboard test to refresh popup and dashboard screenshots. The optional `RELAY_TEST_CLIPBOARD=1` smoke test overwrites your clipboard with sample text.
+
+The engine tests simulate provider responses and use fake keys. To test a running local Ollama installation with `gemma3:4b`, run `python tests/engines.py --local`. Keep real keys out of test fixtures, screenshots and logs.
 
 The separate `python tests/provider.py` integration check sends “Hola mundo” to Google from a throwaway profile. Network availability, automated traffic challenges and service limits can affect it. It is excluded from CI.
 

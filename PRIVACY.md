@@ -1,6 +1,6 @@
 # Relay privacy policy
 
-Relay is a browser extension maintained by UrsaCode. This policy covers version 1.2.0.
+Relay is a browser extension maintained by UrsaCode. This policy covers versions 1.2 and 1.3.
 
 ## What Relay accesses
 
@@ -10,7 +10,16 @@ Relay runs on WhatsApp Web, Telegram Web and Discord. It reads selected text on 
 
 By default, translation and language detection use Chrome's on-device models. Chrome may download language packs. Relay does not automatically switch to a remote provider.
 
-If you enable Google Translate and grant access to translate.googleapis.com, Relay sends the text being translated and language settings to Google. Depending on your selections, this can include selected text, visible incoming or sent messages, unsent drafts during live previews, the most recent incoming message for reply language detection and text entered in Quick translate. Google receives these requests outside the chat's encryption and can receive network information such as your IP address. See [Google's privacy policy](https://policies.google.com/privacy). Disable Google Translate in Relay to stop new cloud translations and remove the permission.
+If you choose a hosted engine and grant site access, Relay sends text and language settings directly to the selected service. Depending on your settings, this can include selected text, visible incoming or sent messages, unsent drafts during live previews, the last incoming message for reply language detection and text entered in Quick translate. These requests are outside the chat's encryption. The provider receives network information such as your IP address and, where applicable, your API key and model choice.
+
+| Engine | Destination |
+| --- | --- |
+| [Google Translate](https://policies.google.com/privacy) | `translate.googleapis.com` |
+| [Gemini](https://ai.google.dev/gemini-api/terms) | `generativelanguage.googleapis.com` |
+| [ChatGPT via the OpenAI API](https://platform.openai.com/docs/guides/your-data) | `api.openai.com` |
+| [DeepL](https://www.deepl.com/privacy) | `api-free.deepl.com` or `api.deepl.com` |
+
+Version 1.2 supports Chrome and Google Translate. Version 1.3 adds Gemini, OpenAI, DeepL and Ollama. Ollama requests go to `http://127.0.0.1:11434` on this computer. Relay checks the installed model list and rejects models marked as remote. Use a trusted local server. Switching to Chrome on device stops new provider requests and removes the previous host permission.
 
 UrsaCode does not operate a translation server, collect analytics, sell data, or use message content for advertising. Listen uses installed local voices.
 
@@ -18,7 +27,9 @@ UrsaCode does not operate a translation server, collect analytics, sell data, or
 
 Relay keeps up to 200 translation requests per page in memory. Reloading the page clears this cache. Preferences, customized chat titles and phrases you explicitly save, including original and translated text, remain in Chrome's local extension storage. Relay does not sync them to a developer account.
 
-Remove individual phrases in Phrasebook. Restore defaults in Chat preferences to delete an override. Uninstalling the extension removes its local extension storage. Removing local data cannot withdraw text already sent to Google or copied elsewhere.
+Relay stores API keys in Chrome extension session storage, separate from persistent preferences and unavailable to content scripts. Switching engines, restarting Chrome, reloading the extension or selecting **Forget key** clears the active key. Removing the key from Relay does not revoke it with the provider.
+
+Remove individual phrases in Phrasebook. Restore defaults in Chat preferences to delete an override. Uninstalling the extension removes its local extension storage. Removing local data cannot withdraw text already sent to a provider or copied elsewhere.
 
 ## Contact
 

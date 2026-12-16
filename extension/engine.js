@@ -3,10 +3,10 @@ const models = new Map();
 
 // Only start installed models in the background. Downloads require a user action.
 function warmLocal(from, to, reply) {
-  if (!settings.enabled || settings.cloud) return;
+  if (!settings.enabled || settings.usesWorker) return;
   const prepare = async (key, api, options = {}) => {
     if (!api || models.has(key)) return;
-    if (await api.availability(options) === 'available' && settings.enabled && !settings.cloud)
+    if (await api.availability(options) === 'available' && settings.enabled && !settings.usesWorker)
       await model(key, api, options, true);
   };
   const pair = (a,b) => {
@@ -52,15 +52,16 @@ async function detectLocal(text) {
 
 async function replyLanguage(text) {
   const existing = cache.get(JSON.stringify([text,'auto',settings.read]));
-  if (existing || settings.cloud)
+  if (existing || settings.usesWorker)
     return (await (existing || translate(text,'auto',settings.read))).language;
   return detectLocal(text);
 }
 
-async function requestPlain(text, from, to, cloud) {
-  if (cloud !== settings.cloud) throw Error('Translation engine changed. Try again.');
-  if (settings.cloud) {
-    const data = await chrome.runtime.sendMessage({type:'translate',text,from,to});
+async function requestPlain(text, from, to, revision) {
+  if (revision !== settings.engine.revision) throw Error('Translation engine changed. Try again.');
+  if (settings.usesWorker) {
+    const data = await chrome.runtime.sendMessage({type:'translate',text,from,to,revision});
+    if (revision !== settings.engine.revision) throw Error('Translation engine changed. Try again.');
     if (data.error) throw Error(data.error);
     return data;
   }
@@ -74,7 +75,7 @@ async function requestPlain(text, from, to, cloud) {
 // Keep layout outside the model. Try one batch for context and speed, then
 // retry by line only if the provider merged or split the source lines.
 async function request(text, from, to) {
-  const cloud = settings.cloud;
+  const revision = settings.engine.revision;
   const parts = text.split(/(\r\n|[\r\n\u2028\u2029])/);
   const fields = [];
   for (let i = 0; i < parts.length; i += 2) {
@@ -86,7 +87,7 @@ async function request(text, from, to) {
   }
   if (!fields.length) return {result:text, language:from};
   const batch = fields.map(f=>f.body).join('\n');
-  const response = await requestPlain(batch,from,to,cloud);
+  const response = await requestPlain(batch,from,to,revision);
   const lines = response.result.trim().split(/\r\n|[\r\n\u2028\u2029]/).filter(s=>s.trim());
   if (lines.length !== fields.length) {
     let cursor = 0;
@@ -94,7 +95,7 @@ async function request(text, from, to) {
       while (cursor < fields.length) {
         const n = cursor++;
         const translated = fields.length === 1 ? response :
-          await requestPlain(fields[n].body,from === 'auto' ? response.language || from : from,to,cloud);
+          await requestPlain(fields[n].body,from === 'auto' ? response.language || from : from,to,revision);
         lines[n] = translated.result.replace(/[\r\n\u2028\u2029]+/g,' ');
       }
     };

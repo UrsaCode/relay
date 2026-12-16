@@ -28,6 +28,10 @@ body:
       options:
         - On-device
         - Google Translate
+        - Gemini
+        - ChatGPT (OpenAI API)
+        - DeepL
+        - Ollama
         - Unsure or unrelated
     validations:
       required: true

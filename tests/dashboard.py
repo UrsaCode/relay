@@ -152,5 +152,30 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as profile, sync_playwright(
         tab.get_by_text('Show original' if inline else 'Hide',exact=True).click()
         expect(output).to_have_count(0)
         expect(tab.get_by_text('Earlier reply')).to_be_visible()
-    print("Dashboard, phrasebook, chat scope, inline expansion and restore passed")
+    # Opaque message IDs, a returned quote and localized delivery indicators.
+    tab.locator('#main').evaluate("""main => {
+      const bubble = (id,sender,body,meta='',quote='') =>
+        '<div role="row"><div data-id="'+id+'"><div data-testid="msg-container">' +
+        '<span aria-label="'+sender+'"></span><div data-pre-plain-text="">' + quote +
+        '<div><span data-testid="selectable-text" class="selectable-text">'+body+'</span>' +
+        '<span><span>6:02 pm</span></span></div></div><div data-testid="msg-meta">6:02 pm'+meta+
+        '</div></div></div></div>';
+      main.querySelector('[data-id=business1]').outerHTML =
+        bubble('one','You:','sent by me') +
+        bubble('two','Moi :','read receipt','<span aria-label=" Lu "><svg><title>wds-ic-read</title></svg></span>') +
+        bubble('three','','sent receipt','<span aria-label=" Delivered "></span>') +
+        bubble('four','Friend:','returned text','',
+          '<div><div data-testid="quoted-message"><span aria-label="You:">sent by me</span>' +
+          '<span data-icon="msg-dblcheck"></span></div></div>');
+    }""")
+    page.locator('#incoming').check()
+    expect(tab.locator('[data-id=four] .relay-line > span')).to_have_text('RETURNED TEXT')
+    for key in ['one','two','three']:
+        expect(tab.locator(f'[data-id={key}] .relay-line button')).to_have_text('⇄ Translate')
+    page.locator('#incoming').uncheck()
+    page.locator('#outgoing').check()
+    for key,expected in [('one','SENT BY ME'),('two','READ RECEIPT'),('three','SENT RECEIPT')]:
+        expect(tab.locator(f'[data-id={key}] .relay-line > span')).to_have_text(expected)
+    expect(tab.locator('[data-id=four] .relay-line button')).to_have_text('⇄ Translate')
+    print("Dashboard, phrasebook, chat scope, inline expansion, restore and message direction passed")
     ctx.close()

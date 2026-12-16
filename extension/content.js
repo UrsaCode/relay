@@ -476,9 +476,21 @@ document.addEventListener('pointerup',e => {
 
 const rowSelector = '#main :is([role="row"][data-id],.message-in,.message-out,[data-id^="true_"],[data-id^="false_"],[data-pre-plain-text],[data-testid="msg-container"],[data-testid="msg-text"],.selectable-text)';
 function isOutgoing(row) {
-  const marker = '.message-out,[data-id^="true_"],[data-icon^="msg-check"],[data-icon^="msg-dblcheck"]';
-  return !!(row.closest(marker) || row.querySelector(marker) ||
-    row.closest('[data-id],[role=row]')?.querySelector(marker));
+  const direction = row.closest('.message-in,.message-out,[data-id^="true_"],[data-id^="false_"]');
+  if (direction) return direction.matches('.message-out,[data-id^="true_"]');
+  // Newer WhatsApp rows have opaque IDs. Only use the sender and status
+  // for this bubble, never those inside a quoted or translated message.
+  const bubble = row.closest('[data-testid="msg-container"],[role="row"]') || row;
+  const markers = '.message-out,[data-id^="true_"],[data-icon^="msg-check"],[data-icon^="msg-dblcheck"],' +
+    '[data-icon="tail-out"],span[aria-label="You:"],[data-testid="msg-meta"] [aria-label],[data-testid="msg-meta"] svg title';
+  return [...bubble.querySelectorAll(markers)].some(el => {
+    if (el.closest('[data-testid*="quoted"],.relay-ui')) return false;
+    if (el.closest('[data-testid="msg-meta"]') && !el.hasAttribute('data-icon')) {
+      const status = el.getAttribute('aria-label') || el.textContent;
+      return /^(?:wds-ic-)?(?:read|sent|delivered|pending)$/i.test(status.trim());
+    }
+    return true;
+  });
 }
 function outerRow(node) {
   let row = node.closest(rowSelector);

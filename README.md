@@ -2,7 +2,7 @@
 
 Translate WhatsApp Web conversations in place. Write a reply in your own language, check the translation, then decide what to send.
 
-[Download Relay](https://github.com/UrsaCode/relay/releases/latest/download/relay.zip) · [Install](#install-in-chrome) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md)
+[Add to Chrome](https://chromewebstore.google.com/detail/relay/abopfnpjcoepjaomgojdooniebadjdne) | [Download ZIP](https://github.com/UrsaCode/relay/releases/latest/download/relay.zip) | [Install](#install-in-chrome) | [Privacy](PRIVACY.md) | [Contribute](CONTRIBUTING.md)
 
 ![A fictional hiking group exchanges messages in Spanish. Relay shows English translations and a Spanish reply preview above an unsent English draft.](previews/conversation.png)
 
@@ -16,7 +16,7 @@ Translate WhatsApp Web conversations in place. Write a reply in your own languag
 
 **Keep the conversation readable.** Quoted replies stay above the message. Expand long messages with WhatsApp’s own **Read more** button. Relay preserves line breaks, lists, indentation and supported emphasis.
 
-**Review long replies (development build).** Scroll through a translated draft while keeping the controls in view. After **Use translation**, choose **Restore draft** to get your original text back. Editing the draft or switching chats clears this option. Relay never sends the reply for you.
+**Review long replies (1.3.1).** Scroll through a translated draft while keeping the controls in view. After **Use translation**, choose **Restore draft** to get your original text back. Editing the draft or switching chats clears this option. Relay never sends the reply for you.
 
 **Set preferences for each chat.** Read in English, reply in Spanish and pause translation for a group that already speaks your language.
 
@@ -27,6 +27,12 @@ Relay runs on-device by default. There’s no Relay account, subscription, analy
 <br clear="right">
 
 ## Install in Chrome
+
+[Get Relay from the Chrome Web Store](https://chromewebstore.google.com/detail/relay/abopfnpjcoepjaomgojdooniebadjdne) and choose **Add to Chrome**. Pin Relay and refresh open chat tabs. Chrome updates the extension automatically.
+
+### Install manually from GitHub
+
+GitHub releases can be ahead of the store during review. Use one installation at a time to avoid duplicate translation controls.
 
 1. [Download relay.zip](https://github.com/UrsaCode/relay/releases/latest/download/relay.zip) and extract it to a folder you plan to keep.
 2. Open `chrome://extensions` in desktop Chrome and enable **Developer mode**.
